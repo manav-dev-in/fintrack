@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTrack | Modern Personal Finance & Budget Management</title>
+  <meta name="description" content="Track income, manage expenses, set budgets, monitor savings, and achieve financial goals with FinTrack.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./public/css/main.css">
+  <link rel="stylesheet" href="./public/css/components.css">
+  <link rel="stylesheet" href="./public/css/landing.css">
+
+  <!-- Firebase Scripts (v12.16.0 CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics-compat.js"></script>
+  <script src="./firebase.config.js"></script>
+</head>
+<body>
+
+  <!-- Landing Top Navbar -->
+  <header class="landing-header">
+    <a href="./index.html" class="brand-logo">
+      <div class="brand-icon">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+      <span>FinTrack</span>
+    </a>
+
+    <ul class="landing-nav-links">
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="./pages/contact.html">Contact</a></li>
+    </ul>
+
+    <div class="nav-controls">
+      <button class="btn btn-icon btn-outline theme-toggle-btn" aria-label="Toggle Theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <a href="./pages/login.html" class="btn btn-outline">Log In</a>
+      <a href="./pages/login.html?mode=register" class="btn btn-primary">Get Started</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-container">
+      <div class="hero-badge">
+        <i class="fa-solid fa-sparkles"></i> Next-Gen Finance Management
+      </div>
+      
+      <h1 class="hero-title">
+        FinTrack <br>
+        <span>Master Your Wealth</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Manage your money. Build better habits. Achieve your financial goals.
+      </p>
+
+      <div class="hero-cta-buttons">
+        <a href="./pages/login.html?mode=register" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-rocket"></i> Get Started Free
+        </a>
+        <a href="#features" class="btn btn-secondary btn-lg">
+          <i class="fa-solid fa-circle-play"></i> Learn More
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Designed for Complete Financial Clarity</h2>
+        <p class="section-description">Everything you need to track income, control expenses, plan budgets, and scale savings—in one modern interface.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Card 1 -->
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <h3 class="feature-title">Income Tracking</h3>
+          <p class="feature-desc">Record every revenue stream—salaries, freelance earnings, investments, business payouts—with smart categorisation.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--expense-bg); color: var(--expense);">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+          <h3 class="feature-title">Expense Management</h3>
+          <p class="feature-desc">Monitor daily spending habits, flag necessary vs discretionary purchases, and eliminate money leaks effortlessly.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--savings-bg); color: var(--savings);">
+            <i class="fa-solid fa-piggy-bank"></i>
+          </div>
+          <h3 class="feature-title">Savings Goals</h3>
+          <p class="feature-desc">Set custom targets for emergency funds, vacations, or tech upgrades with auto-calculated estimated completion dates.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--warning-bg); color: var(--warning);">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <h3 class="feature-title">Budget Planner</h3>
+          <p class="feature-desc">Define category monthly spending limits. Receive instant warnings at 80% usage before you overspend.</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <h3 class="feature-title">Analytics Dashboard</h3>
+          <p class="feature-desc">Interactive Chart.js visualisations for cash flow, category breakdowns, net worth growth, and monthly trends.</p>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--primary-light); color: var(--primary);">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+          <h3 class="feature-title">Monthly Reports</h3>
+          <p class="feature-desc">Export comprehensive financial audit summaries directly to PDF, CSV, or Excel spreadsheets with 1 click.</p>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h3 class="feature-title">Secure Cloud Sync</h3>
+          <p class="feature-desc">Powered by Google Cloud Firestore for real-time instant synchronization across all your mobile & desktop devices.</p>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="feature-title">Firebase Authentication</h3>
+          <p class="feature-desc">Industry-standard security with Email/Password and 1-click Google Sign-In with strict per-user document isolation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <div class="brand-logo" style="font-size: 1.1rem;">
+        <div class="brand-icon" style="width: 30px; height: 30px; font-size: 0.9rem;">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <span>FinTrack</span>
+      </div>
+      <p>© FinTrack 2026 | All Rights Reserved</p>
+      <div class="footer-links">
+        <a href="mailto:xyz@abc.com"><i class="fa-solid fa-envelope"></i> Contact Developer (xyz@abc.com)</a>
+        <a href="./pages/contact.html">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core Scripts -->
+  <script src="./public/js/ui.js"></script>
+  <script src="./public/js/auth.js"></script>
+  <script src="./public/js/db.js"></script>
+  <script src="./public/js/app.js"></script>
+</body>
+</html>

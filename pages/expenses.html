@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expenses Management | FinTrack</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="../public/css/main.css">
+  <link rel="stylesheet" href="../public/css/components.css">
+
+  <!-- Firebase Scripts (v12.16.0 CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics-compat.js"></script>
+  <script src="../firebase.config.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="btn btn-icon btn-outline sidebar-toggle-btn" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
+        <a href="../index.html" class="brand-logo"><div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div><span>FinTrack</span></a>
+      </div>
+      <div class="nav-controls">
+        <button class="btn btn-icon btn-outline theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-profile-menu" onclick="window.location.href='./profile.html'">
+          <div class="user-avatar user-avatar-img">A</div>
+          <span class="user-display-name" style="font-size: 0.9rem; font-weight: 600;">User</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="nav-links">
+        <li class="nav-item"><a href="./dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+        <li class="nav-item"><a href="./income.html"><i class="fa-solid fa-wallet"></i> Income</a></li>
+        <li class="nav-item active"><a href="./expenses.html"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+        <li class="nav-item"><a href="./savings.html"><i class="fa-solid fa-piggy-bank"></i> Savings</a></li>
+        <li class="nav-item"><a href="./budgets.html"><i class="fa-solid fa-calculator"></i> Budgets</a></li>
+        <li class="nav-item"><a href="./analytics.html"><i class="fa-solid fa-chart-pie"></i> Analytics</a></li>
+        <li class="nav-item"><a href="./reports.html"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        <li class="nav-item"><a href="./profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+        <li class="nav-item"><a href="./settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      </ul>
+      <div style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-outline" style="width: 100%;" onclick="FinTrackAuth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h1 style="font-size: 1.85rem; font-weight: 800;">Expense Tracker</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">Track spending, evaluate necessity, and plug financial leaks.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openExpenseModal()"><i class="fa-solid fa-plus"></i> Add Expense</button>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+            <div style="flex: 2; min-width: 220px;">
+              <input type="text" id="expenseSearchInput" class="form-control" placeholder="Search by title, reason or notes..." oninput="filterExpenseTable()">
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+              <select id="expenseCategoryFilter" class="form-control form-select" onchange="filterExpenseTable()">
+                <option value="">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Transport">Transport</option>
+                <option value="Rent">Rent</option>
+                <option value="Bills">Bills</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Investment">Investment</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+              <select id="expenseNecessityFilter" class="form-control form-select" onchange="filterExpenseTable()">
+                <option value="">All Necessity Types</option>
+                <option value="true">Necessary Only</option>
+                <option value="false">Discretionary Only</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+              <select id="expenseSortSelect" class="form-control form-select" onchange="filterExpenseTable()">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="highest">Highest Amount</option>
+                <option value="lowest">Lowest Amount</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense Table -->
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Amount</th>
+                  <th>Expense Name</th>
+                  <th>Category</th>
+                  <th>Necessity</th>
+                  <th>Date</th>
+                  <th>Reason / Notes</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading expense records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Add Button -->
+  <button class="fab" onclick="openExpenseModal()" aria-label="Add Expense"><i class="fa-solid fa-plus"></i></button>
+
+  <!-- Add/Edit Expense Modal -->
+  <div class="modal-backdrop" id="expenseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="expenseModalTitle">Add Expense Record</h3>
+        <button class="btn btn-icon btn-outline btn-sm" onclick="FinTrackUI.closeModal('expenseModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="expenseForm">
+        <input type="hidden" id="expenseId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="expenseAmount">Amount</label>
+            <input type="number" step="0.01" id="expenseAmount" class="form-control" placeholder="0.00" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expenseTitle">Expense Name</label>
+            <input type="text" id="expenseTitle" class="form-control" placeholder="e.g. Weekly Groceries" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expenseCategory">Category</label>
+            <select id="expenseCategory" class="form-control form-select" required>
+              <option value="Food">Food</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Transport">Transport</option>
+              <option value="Rent">Rent</option>
+              <option value="Bills">Bills</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Investment">Investment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expenseReason">Reason / Purpose</label>
+            <input type="text" id="expenseReason" class="form-control" placeholder="Why was it spent?">
+          </div>
+
+          <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between;">
+            <div>
+              <label class="form-label" for="expenseNecessary">Was it Necessary?</label>
+              <div class="form-hint">Toggle ON for essential living expenses</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="expenseNecessary" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expenseDate">Date</label>
+            <input type="date" id="expenseDate" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="expenseNotes">Optional Notes</label>
+            <textarea id="expenseNotes" class="form-control" rows="2" placeholder="Additional observations..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="FinTrackUI.closeModal('expenseModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="expenseSaveBtn">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="../public/js/ui.js"></script>
+  <script src="../public/js/auth.js"></script>
+  <script src="../public/js/db.js"></script>
+  <script src="../public/js/app.js"></script>
+  <script src="../public/js/expenses.js"></script>
+</body>
+</html>

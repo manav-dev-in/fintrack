@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | FinTrack</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="../public/css/main.css">
+  <link rel="stylesheet" href="../public/css/components.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+
+  <!-- Firebase Scripts (v12.16.0 CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics-compat.js"></script>
+  <script src="../firebase.config.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Top Sticky Navbar -->
+    <header class="top-navbar">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="btn btn-icon btn-outline sidebar-toggle-btn" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="../index.html" class="brand-logo">
+          <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <span>FinTrack</span>
+        </a>
+      </div>
+
+      <div class="nav-controls">
+        <button class="btn btn-icon btn-outline theme-toggle-btn" aria-label="Toggle Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <div class="user-profile-menu" onclick="window.location.href='./profile.html'">
+          <div class="user-avatar user-avatar-img">A</div>
+          <span class="user-display-name" style="font-size: 0.9rem; font-weight: 600;">User</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <ul class="nav-links">
+        <li class="nav-item active"><a href="./dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+        <li class="nav-item"><a href="./income.html"><i class="fa-solid fa-wallet"></i> Income</a></li>
+        <li class="nav-item"><a href="./expenses.html"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+        <li class="nav-item"><a href="./savings.html"><i class="fa-solid fa-piggy-bank"></i> Savings</a></li>
+        <li class="nav-item"><a href="./budgets.html"><i class="fa-solid fa-calculator"></i> Budgets</a></li>
+        <li class="nav-item"><a href="./analytics.html"><i class="fa-solid fa-chart-pie"></i> Analytics</a></li>
+        <li class="nav-item"><a href="./reports.html"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        <li class="nav-item"><a href="./profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+        <li class="nav-item"><a href="./settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      </ul>
+
+      <div style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-outline" style="width: 100%;" onclick="FinTrackAuth.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="container">
+        <!-- Header & Greeting -->
+        <div class="dashboard-header">
+          <div>
+            <h1 class="dashboard-title">Welcome back, <span class="user-display-name">User</span> 👋</h1>
+            <p class="dashboard-subtitle">Here is your financial status overview for this month.</p>
+          </div>
+
+          <div class="quick-actions-bar">
+            <button class="btn btn-primary" onclick="window.location.href='./income.html?action=add'">
+              <i class="fa-solid fa-plus"></i> Add Income
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='./expenses.html?action=add'">
+              <i class="fa-solid fa-minus"></i> Add Expense
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Summary Cards Grid -->
+        <div class="summary-grid">
+          <!-- Card 1: Total Income -->
+          <div class="card card-hover">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Total Income</span>
+                <span class="stat-value" id="dashTotalIncome">$0.00</span>
+                <span class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> All sources</span>
+              </div>
+              <div class="stat-icon icon-income"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+          </div>
+
+          <!-- Card 2: Total Expenses -->
+          <div class="card card-hover">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Total Expenses</span>
+                <span class="stat-value" id="dashTotalExpenses">$0.00</span>
+                <span class="stat-trend negative"><i class="fa-solid fa-arrow-trend-down"></i> Outflow</span>
+              </div>
+              <div class="stat-icon icon-expense"><i class="fa-solid fa-receipt"></i></div>
+            </div>
+          </div>
+
+          <!-- Card 3: Current Savings -->
+          <div class="card card-hover">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Current Savings</span>
+                <span class="stat-value" id="dashCurrentSavings">$0.00</span>
+                <span class="stat-trend positive"><i class="fa-solid fa-piggy-bank"></i> Reserve</span>
+              </div>
+              <div class="stat-icon icon-savings"><i class="fa-solid fa-piggy-bank"></i></div>
+            </div>
+          </div>
+
+          <!-- Card 4: Net Balance -->
+          <div class="card card-hover">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Net Balance</span>
+                <span class="stat-value" id="dashNetBalance">$0.00</span>
+                <span class="stat-trend positive" id="dashNetTrend"><i class="fa-solid fa-scale-balanced"></i> Income - Expense</span>
+              </div>
+              <div class="stat-icon icon-net"><i class="fa-solid fa-chart-line"></i></div>
+            </div>
+          </div>
+
+          <!-- Card 5: Remaining Budget -->
+          <div class="card card-hover">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Remaining Budget</span>
+                <span class="stat-value" id="dashRemainingBudget">$0.00</span>
+                <span class="stat-trend" style="color: var(--text-secondary);" id="dashBudgetUsage">0% used</span>
+              </div>
+              <div class="stat-icon icon-budget"><i class="fa-solid fa-calculator"></i></div>
+            </div>
+          </div>
+
+          <!-- Card 6: Monthly Spending -->
+          <div class="card card-hover">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Monthly Spending</span>
+                <span class="stat-value" id="dashMonthlySpending">$0.00</span>
+                <span class="stat-trend negative"><i class="fa-solid fa-calendar-day"></i> Current month</span>
+              </div>
+              <div class="stat-icon icon-expense"><i class="fa-solid fa-credit-card"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Warning Container -->
+        <div id="dashBudgetAlertsContainer"></div>
+
+        <!-- Main Dashboard 2-Column Section -->
+        <div class="dashboard-content-grid">
+          <!-- Recent Transactions Column -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h2>
+              <a href="./expenses.html" style="font-size: 0.875rem;">View All</a>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Title / Source</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="dashRecentTxBody">
+                  <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Savings Goals Progress Column -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-bullseye"></i> Savings Goals</h2>
+              <a href="./savings.html" style="font-size: 0.875rem;">Manage</a>
+            </div>
+
+            <div id="dashSavingsGoalsList" style="display: flex; flex-direction: column; gap: 1.25rem;">
+              <p style="color: var(--text-muted); text-align: center;">Loading goals...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="../public/js/ui.js"></script>
+  <script src="../public/js/auth.js"></script>
+  <script src="../public/js/db.js"></script>
+  <script src="../public/js/app.js"></script>
+  <script src="../public/js/dashboard.js"></script>
+</body>
+</html>

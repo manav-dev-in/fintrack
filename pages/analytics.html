@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics & Visualizations | FinTrack</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="../public/css/main.css">
+  <link rel="stylesheet" href="../public/css/components.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Firebase Scripts (v12.16.0 CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics-compat.js"></script>
+  <script src="../firebase.config.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Navbar -->
+    <header class="top-navbar">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="btn btn-icon btn-outline sidebar-toggle-btn" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
+        <a href="../index.html" class="brand-logo"><div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div><span>FinTrack</span></a>
+      </div>
+      <div class="nav-controls">
+        <button class="btn btn-icon btn-outline theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-profile-menu" onclick="window.location.href='./profile.html'">
+          <div class="user-avatar user-avatar-img">A</div>
+          <span class="user-display-name" style="font-size: 0.9rem; font-weight: 600;">User</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="nav-links">
+        <li class="nav-item"><a href="./dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+        <li class="nav-item"><a href="./income.html"><i class="fa-solid fa-wallet"></i> Income</a></li>
+        <li class="nav-item"><a href="./expenses.html"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+        <li class="nav-item"><a href="./savings.html"><i class="fa-solid fa-piggy-bank"></i> Savings</a></li>
+        <li class="nav-item"><a href="./budgets.html"><i class="fa-solid fa-calculator"></i> Budgets</a></li>
+        <li class="nav-item active"><a href="./analytics.html"><i class="fa-solid fa-chart-pie"></i> Analytics</a></li>
+        <li class="nav-item"><a href="./reports.html"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        <li class="nav-item"><a href="./profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+        <li class="nav-item"><a href="./settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      </ul>
+      <div style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-outline" style="width: 100%;" onclick="FinTrackAuth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+        <!-- Header & Date Filters -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h1 style="font-size: 1.85rem; font-weight: 800;">Analytics & Insights</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">Interactive charts, category breakdowns, and key financial ratios.</p>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <select id="analyticsTimeFilter" class="form-control form-select" style="width: 180px;" onchange="updateAnalyticsFilter()">
+              <option value="all">All Time</option>
+              <option value="month">This Month</option>
+              <option value="quarter">This Quarter</option>
+              <option value="year">This Year</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 7 Statistical Key Metrics Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Highest Income Entry</span>
+            <h3 id="statHighestIncome" style="font-size: 1.5rem; color: var(--income); margin-top: 0.3rem;">$0.00</h3>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Highest Expense Entry</span>
+            <h3 id="statHighestExpense" style="font-size: 1.5rem; color: var(--expense); margin-top: 0.3rem;">$0.00</h3>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Net Balance</span>
+            <h3 id="statNetBalance" style="font-size: 1.5rem; color: var(--primary); margin-top: 0.3rem;">$0.00</h3>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Average Income</span>
+            <h3 id="statAvgIncome" style="font-size: 1.5rem; color: var(--text-primary); margin-top: 0.3rem;">$0.00</h3>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Average Spending</span>
+            <h3 id="statAvgExpense" style="font-size: 1.5rem; color: var(--text-primary); margin-top: 0.3rem;">$0.00</h3>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Savings Ratio</span>
+            <h3 id="statSavingsPct" style="font-size: 1.5rem; color: var(--savings); margin-top: 0.3rem;">0%</h3>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Top Spending Category</span>
+            <h3 id="statTopCategory" style="font-size: 1.35rem; color: var(--warning); margin-top: 0.3rem;">N/A</h3>
+          </div>
+        </div>
+
+        <!-- Chart Grid 1: Bar & Area Charts -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-column"></i> Monthly Cashflow (Income vs Expenses vs Savings)</h3>
+            </div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="monthlyBarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-area"></i> Cumulative Cash Flow Trend</h3>
+            </div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="cashflowAreaChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Grid 2: Pie / Doughnut Charts -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> Expense Category Breakdown</h3>
+            </div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="expensePieChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> Income Source Breakdown</h3>
+            </div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="incomePieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="../public/js/ui.js"></script>
+  <script src="../public/js/auth.js"></script>
+  <script src="../public/js/db.js"></script>
+  <script src="../public/js/app.js"></script>
+  <script src="../public/js/analytics.js"></script>
+</body>
+</html>

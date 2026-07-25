@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savings & Goals | FinTrack</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="../public/css/main.css">
+  <link rel="stylesheet" href="../public/css/components.css">
+
+  <!-- Firebase Scripts (v12.16.0 CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics-compat.js"></script>
+  <script src="../firebase.config.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Navbar -->
+    <header class="top-navbar">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="btn btn-icon btn-outline sidebar-toggle-btn" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
+        <a href="../index.html" class="brand-logo"><div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div><span>FinTrack</span></a>
+      </div>
+      <div class="nav-controls">
+        <button class="btn btn-icon btn-outline theme-toggle-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-profile-menu" onclick="window.location.href='./profile.html'">
+          <div class="user-avatar user-avatar-img">A</div>
+          <span class="user-display-name" style="font-size: 0.9rem; font-weight: 600;">User</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="nav-links">
+        <li class="nav-item"><a href="./dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+        <li class="nav-item"><a href="./income.html"><i class="fa-solid fa-wallet"></i> Income</a></li>
+        <li class="nav-item"><a href="./expenses.html"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+        <li class="nav-item active"><a href="./savings.html"><i class="fa-solid fa-piggy-bank"></i> Savings</a></li>
+        <li class="nav-item"><a href="./budgets.html"><i class="fa-solid fa-calculator"></i> Budgets</a></li>
+        <li class="nav-item"><a href="./analytics.html"><i class="fa-solid fa-chart-pie"></i> Analytics</a></li>
+        <li class="nav-item"><a href="./reports.html"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        <li class="nav-item"><a href="./profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+        <li class="nav-item"><a href="./settings.html"><i class="fa-solid fa-gear"></i> Settings</a></li>
+      </ul>
+      <div style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-outline" style="width: 100%;" onclick="FinTrackAuth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h1 style="font-size: 1.85rem; font-weight: 800;">Savings & Goals</h1>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">Monitor net savings velocity and track your targeted financial milestones.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openGoalModal()"><i class="fa-solid fa-plus"></i> Create Savings Goal</button>
+        </div>
+
+        <!-- 4 Savings Summary Stat Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+          <div class="card card-hover">
+            <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Current Net Savings</span>
+            <h2 id="savingsTotalVal" style="font-size: 1.8rem; color: var(--savings); margin-top: 0.25rem;">$0.00</h2>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Total Income - Total Expenses</div>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">This Month's Savings</span>
+            <h2 id="savingsMonthlyVal" style="font-size: 1.8rem; color: var(--income); margin-top: 0.25rem;">$0.00</h2>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Current month surplus</div>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Average Monthly Savings</span>
+            <h2 id="savingsAvgVal" style="font-size: 1.8rem; color: var(--text-primary); margin-top: 0.25rem;">$0.00</h2>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Average monthly accumulation</div>
+          </div>
+
+          <div class="card card-hover">
+            <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary);">Savings Rate</span>
+            <h2 id="savingsRateVal" style="font-size: 1.8rem; color: var(--primary); margin-top: 0.25rem;">0%</h2>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">(Savings / Income) × 100</div>
+          </div>
+        </div>
+
+        <!-- Goals Cards Grid -->
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 1.25rem;"><i class="fa-solid fa-bullseye"></i> Active Savings Targets</h2>
+        <div id="savingsGoalsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+          <p style="color: var(--text-muted); text-align: center; grid-column: 1 / -1;">Loading goals...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Goal Modal -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="goalModalTitle">Create Savings Goal</h3>
+        <button class="btn btn-icon btn-outline btn-sm" onclick="FinTrackUI.closeModal('goalModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="goalForm">
+        <input type="hidden" id="goalId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="goalName">Goal Name</label>
+            <input type="text" id="goalName" class="form-control" placeholder="e.g. New Car / Emergency Fund" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="targetAmount">Target Amount</label>
+            <input type="number" step="0.01" id="targetAmount" class="form-control" placeholder="5000.00" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="currentAmount">Current Amount Saved</label>
+            <input type="number" step="0.01" id="currentAmount" class="form-control" placeholder="1000.00" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="goalDeadline">Target Deadline</label>
+            <input type="date" id="goalDeadline" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="FinTrackUI.closeModal('goalModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="goalSaveBtn">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="../public/js/ui.js"></script>
+  <script src="../public/js/auth.js"></script>
+  <script src="../public/js/db.js"></script>
+  <script src="../public/js/app.js"></script>
+  <script src="../public/js/savings.js"></script>
+</body>
+</html>
